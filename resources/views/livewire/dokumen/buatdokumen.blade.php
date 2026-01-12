@@ -8,6 +8,20 @@
         </p>
     </div>
 
+    <!-- Success Message -->
+    @if (session()->has('message'))
+        <div class="mx-4 mb-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
+            {{ session('message') }}
+        </div>
+    @endif
+
+    <!-- Error Message -->
+    @if (session()->has('error'))
+        <div class="mx-4 mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <!-- TOMBOL BERDAMPINGAN -->
     <div class="flex gap-4 p-4">
         <!-- Trigger Surat Pesanan -->
@@ -25,37 +39,134 @@
         </flux:modal.trigger>
     </div>
 
+    <!-- MODAL SURAT PESANAN -->
     <flux:modal name="tambah-suratpesanan" class="w-full max-w-4xl">
-        <div class="space-y-6">
+        <form wire:submit.prevent="simpanSuratPesanan">
+            <div class="space-y-6">
 
-            <flux:heading size="xl">Pemesan</flux:heading>
+                <flux:heading size="xl">Pemesan</flux:heading>
 
-            <div class="grid grid-cols-2 gap-4">
-                <flux:input label="Nama Pemesan" />
-                <flux:input label="Jabatan" />
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <flux:input 
+                            wire:model.live="nama_pemesan" 
+                            label="Nama Pemesan" 
+                            placeholder="Masukkan nama pemesan"
+                        />
+                        @error('nama_pemesan') 
+                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span> 
+                        @enderror
+                    </div>
 
-                <flux:input label="Paket Pekerjaan" />
-                <flux:input type="date" label="Tanggal" />
+                    <div>
+                        <flux:input 
+                            wire:model.live="jabatan_pemesan" 
+                            label="Jabatan" 
+                            placeholder="Masukkan jabatan"
+                        />
+                        @error('jabatan_pemesan') 
+                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span> 
+                        @enderror
+                    </div>
 
-                <flux:input label="Alamat" class="col-span-2" />
+                    <div>
+                        <flux:input 
+                            wire:model.live="paket_pekerjaan" 
+                            label="Paket Pekerjaan" 
+                            placeholder="Masukkan paket pekerjaan"
+                        />
+                        @error('paket_pekerjaan') 
+                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span> 
+                        @enderror
+                    </div>
+
+                    <div>
+                        <flux:input 
+                            wire:model.live="tanggal_pemesan" 
+                            type="date" 
+                            label="Tanggal" 
+                        />
+                        @error('tanggal_pemesan') 
+                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span> 
+                        @enderror
+                    </div>
+
+                    <div class="col-span-2">
+                        <flux:input 
+                            wire:model.live="alamat_pemesan" 
+                            label="Alamat" 
+                            placeholder="Masukkan alamat pemesan"
+                        />
+                        @error('alamat_pemesan') 
+                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span> 
+                        @enderror
+                    </div>
+                </div>
+
+                <flux:heading size="xl">Penyedia</flux:heading>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <flux:input 
+                            wire:model.live="nama_penyedia" 
+                            label="Nama Penyedia" 
+                            placeholder="Masukkan nama penyedia"
+                        />
+                        @error('nama_penyedia') 
+                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span> 
+                        @enderror
+                    </div>
+
+                    <div>
+                        <flux:input 
+                            wire:model.live="nama_wakil_penyedia" 
+                            label="Nama Wakil Penyedia" 
+                            placeholder="Masukkan nama wakil"
+                        />
+                        @error('nama_wakil_penyedia') 
+                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span> 
+                        @enderror
+                    </div>
+
+                    <div class="col-span-2">
+                        <flux:input 
+                            wire:model.live="alamat_penyedia" 
+                            label="Alamat Penyedia" 
+                            placeholder="Masukkan alamat penyedia"
+                        />
+                        @error('alamat_penyedia') 
+                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span> 
+                        @enderror
+                    </div>
+
+                    <div>
+                        <flux:input 
+                            wire:model.live="tanggal_penyedia" 
+                            type="date" 
+                            label="Tanggal" 
+                        />
+                        @error('tanggal_penyedia') 
+                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span> 
+                        @enderror
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-4 border-t">
+                    <flux:button 
+                        type="button" 
+                        wire:click="batalSuratPesanan" 
+                        variant="danger">
+                        Batal
+                    </flux:button>
+                    <flux:button 
+                        type="submit" 
+                        variant="primary">
+                        Simpan
+                    </flux:button>
+                </div>
+
             </div>
-
-            <flux:heading size="xl">Penyedia</flux:heading>
-
-            <div class="grid grid-cols-2 gap-4">
-                <flux:input label="Nama Penyedia" />
-                <flux:input label="Nama Wakil Penyedia" />
-
-                <flux:input label="Alamat Penyedia" class="col-span-2" />
-                <flux:input type="date" label="Tanggal" />
-            </div>
-
-            <div class="flex justify-end gap-2 pt-4 border-t">
-                <flux:button variant="danger">Batal</flux:button>
-                <flux:button variant="primary">Simpan</flux:button>
-            </div>
-
-        </div>
+        </form>
     </flux:modal>
 
 

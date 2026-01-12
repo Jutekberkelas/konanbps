@@ -11,6 +11,7 @@ use App\Livewire\Dokumen\Buatdokumen;
 use App\Livewire\Dokumen\Kelolatemplate;
 use App\Livewire\Dokumen\Cetakdokumen;
 use App\Livewire\Dokumen\Dipa;
+use App\Livewire\Dokumen\SuratPesananCrud;
 
 use Laravel\Fortify\Features;
 
