@@ -4,11 +4,20 @@ namespace App\Livewire\Dokumen;
 
 use Livewire\Component;
 use App\Models\SuratPesanan;
+use Livewire\WithPagination;
 
-class Buatdokumen extends Component {
+class Buatdokumen extends Component
+{
+    use WithPagination;
+
     // Properties untuk Surat Pesanan
     public $nama_pemesan, $jabatan_pemesan, $paket_pekerjaan, $tanggal_pemesan, $alamat_pemesan;
     public $nama_penyedia, $nama_wakil_penyedia, $alamat_penyedia, $tanggal_penyedia;
+    
+    // Properties untuk Edit
+    public $editMode = false;
+    public $suratPesananId;
+    public $showModal = false;
 
     // Rules validasi
     protected $rules = [
@@ -42,41 +51,98 @@ class Buatdokumen extends Component {
         $this->validate();
 
         try {
-            // Simpan ke database
-            SuratPesanan::create([
-                'nama_pemesan' => $this->nama_pemesan,
-                'jabatan_pemesan' => $this->jabatan_pemesan,
-                'paket_pekerjaan' => $this->paket_pekerjaan,
-                'tanggal_pemesan' => $this->tanggal_pemesan,
-                'alamat_pemesan' => $this->alamat_pemesan,
-                'nama_penyedia' => $this->nama_penyedia,
-                'nama_wakil_penyedia' => $this->nama_wakil_penyedia,
-                'alamat_penyedia' => $this->alamat_penyedia,
-                'tanggal_penyedia' => $this->tanggal_penyedia,
-            ]);
+            if ($this->editMode) {
+                // Update data
+                $suratPesanan = SuratPesanan::find($this->suratPesananId);
+                $suratPesanan->update([
+                    'nama_pemesan' => $this->nama_pemesan,
+                    'jabatan_pemesan' => $this->jabatan_pemesan,
+                    'paket_pekerjaan' => $this->paket_pekerjaan,
+                    'tanggal_pemesan' => $this->tanggal_pemesan,
+                    'alamat_pemesan' => $this->alamat_pemesan,
+                    'nama_penyedia' => $this->nama_penyedia,
+                    'nama_wakil_penyedia' => $this->nama_wakil_penyedia,
+                    'alamat_penyedia' => $this->alamat_penyedia,
+                    'tanggal_penyedia' => $this->tanggal_penyedia,
+                ]);
 
-            // Flash success message
-            session()->flash('message', 'Surat Pesanan berhasil disimpan!');
+                session()->flash('message', 'Surat Pesanan berhasil diupdate!');
+            } else {
+                // Simpan data baru
+                SuratPesanan::create([
+                    'nama_pemesan' => $this->nama_pemesan,
+                    'jabatan_pemesan' => $this->jabatan_pemesan,
+                    'paket_pekerjaan' => $this->paket_pekerjaan,
+                    'tanggal_pemesan' => $this->tanggal_pemesan,
+                    'alamat_pemesan' => $this->alamat_pemesan,
+                    'nama_penyedia' => $this->nama_penyedia,
+                    'nama_wakil_penyedia' => $this->nama_wakil_penyedia,
+                    'alamat_penyedia' => $this->alamat_penyedia,
+                    'tanggal_penyedia' => $this->tanggal_penyedia,
+                ]);
+
+                session()->flash('message', 'Surat Pesanan berhasil disimpan!');
+            }
 
             // Reset form
             $this->resetForm();
 
-            // Close modal (jika menggunakan Flux UI)
-            $this->dispatch('modal-close', name: 'tambah-suratpesanan');
+            // Close modal
+            $this->showModal = false;
 
         } catch (\Exception $e) {
             session()->flash('error', 'Gagal menyimpan: ' . $e->getMessage());
         }
     }
 
+    public function editSuratPesanan($id)
+    {
+        $this->editMode = true;
+        $this->showModal = true;
+        $suratPesanan = SuratPesanan::find($id);
+        
+        $this->suratPesananId = $suratPesanan->id;
+        $this->nama_pemesan = $suratPesanan->nama_pemesan;
+        $this->jabatan_pemesan = $suratPesanan->jabatan_pemesan;
+        $this->paket_pekerjaan = $suratPesanan->paket_pekerjaan;
+        $this->tanggal_pemesan = $suratPesanan->tanggal_pemesan;
+        $this->alamat_pemesan = $suratPesanan->alamat_pemesan;
+        $this->nama_penyedia = $suratPesanan->nama_penyedia;
+        $this->nama_wakil_penyedia = $suratPesanan->nama_wakil_penyedia;
+        $this->alamat_penyedia = $suratPesanan->alamat_penyedia;
+        $this->tanggal_penyedia = $suratPesanan->tanggal_penyedia;
+    }
+
+    public function buatSuratPesananBaru()
+    {
+        $this->resetForm();
+        $this->showModal = true;
+        
+        // Debug: Pastikan modal terbuka
+        logger('Modal showModal set to: ' . $this->showModal);
+    }
+
+    public function hapusSuratPesanan($id)
+    {
+        try {
+            SuratPesanan::find($id)->delete();
+            session()->flash('message', 'Surat Pesanan berhasil dihapus!');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Gagal menghapus: ' . $e->getMessage());
+        }
+    }
+
     public function batalSuratPesanan()
     {
         $this->resetForm();
-        $this->dispatch('modal-close', name: 'tambah-suratpesanan');
+        $this->showModal = false;
     }
 
     public function resetForm()
     {
+        $this->editMode = false;
+        $this->suratPesananId = null;
+        $this->showModal = false;
         $this->reset([
             'nama_pemesan',
             'jabatan_pemesan',
@@ -93,6 +159,10 @@ class Buatdokumen extends Component {
 
     public function render()
     {
-        return view('livewire.dokumen.buatdokumen');
+        $suratPesanans = SuratPesanan::orderBy('created_at', 'desc')->paginate(10);
+        
+        return view('livewire.dokumen.buatdokumen', [
+            'suratPesanans' => $suratPesanans
+        ]);
     }
 }
